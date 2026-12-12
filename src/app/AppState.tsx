@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { MODULES } from '../data/modules';
 import { setSfxEnabled } from '../audio/sfx';
 import { startMusic, stopMusic } from '../audio/music';
-import { stopSpeaking } from '../audio/speech';
+import { setVoiceEnabled } from '../audio/speech';
 import {
   emptyProgress, loadProgress, loadSettings, saveProgress, saveSettings,
   type ProgressData, type Settings,
@@ -29,7 +29,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveSettings(settings);
     setSfxEnabled(settings.sound);
-    if (!settings.speech || !settings.sound) stopSpeaking();
+    setVoiceEnabled(settings.sound && settings.speech);
   }, [settings]);
 
   // Music needs a user gesture before it may start.

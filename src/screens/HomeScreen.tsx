@@ -9,6 +9,8 @@ import { FullscreenIcon, SettingsIcon, SoundOffIcon, SoundOnIcon, StarIcon, Teac
 import { SettingsDialog } from '../components/SettingsDialog';
 import { toggleFullscreen } from '../components/fullscreen';
 import { sfx } from '../audio/sfx';
+import { speak } from '../audio/speech';
+import { GREETING } from '../data/feedback';
 import type { ModuleDef } from '../types';
 
 function Ring({ value, color }: { value: number; color: string }) {
@@ -36,6 +38,7 @@ function ModuleCard({ m, i }: { m: ModuleDef; i: number }) {
       whileTap={{ scale: 0.97 }}
       onClick={() => {
         sfx.click();
+        speak(m.title); // the task instruction follows when the module opens
         navigate(`/m/${m.id}/0`);
       }}
       className="btn-3d relative flex h-[200px] w-[350px] overflow-hidden rounded-4xl bg-white text-left ring-[6px]"
@@ -108,7 +111,12 @@ export function HomeScreen() {
       </motion.h1>
 
       {/* mascot */}
-      <div className="absolute bottom-[30px] left-[30px] flex w-[400px] flex-col items-center">
+      <div
+        className="absolute bottom-[30px] left-[30px] flex w-[400px] cursor-pointer flex-col items-center"
+        onClick={() => speak(GREETING)}
+        role="button"
+        aria-label={GREETING}
+      >
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
@@ -118,6 +126,7 @@ export function HomeScreen() {
           Сәлем! Мен — Барысжан.
           <br />
           Бірге ойнап, үйренейік!
+          <span className="absolute -right-4 -top-4 flex h-12 w-12 items-center justify-center rounded-full bg-sun-300 text-2xl shadow">🔊</span>
           <span className="absolute -bottom-4 left-1/2 h-8 w-8 -translate-x-1/2 rotate-45 bg-white" />
         </motion.div>
         <Mascot size={300} />

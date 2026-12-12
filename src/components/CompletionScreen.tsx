@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import { useEffect } from 'react';
+import { speak } from '../audio/speech';
 import { Confetti } from './Confetti';
 import { Mascot } from './Mascot';
 import { HomeIcon, NextIcon, RestartIcon, StarIcon } from './Icons';
@@ -17,6 +19,10 @@ interface Props {
 }
 
 export function CompletionScreen({ stars, correct, mistakes, isLast, tip, onReplay, onNext, onHome }: Props) {
+  useEffect(() => {
+    speak(isLast ? MODULE_DONE : DONE);
+    if (tip) speak(tip, { queue: true });
+  }, [isLast, tip]);
   const btn = (label: string, icon: JSX.Element, onClick: () => void, bg: string, color = '#3B3355') => (
     <button
       type="button"

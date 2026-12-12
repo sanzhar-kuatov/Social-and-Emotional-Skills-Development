@@ -3,26 +3,27 @@ import { canSpeak, onVoicesChanged, speak } from '../audio/speech';
 import { useApp } from '../app/AppState';
 import { SpeakerIcon } from './Icons';
 
-/** Shows a speaker button only when Kazakh audio is actually available; otherwise the text is enough. */
-export function Speaker({ text, audioKey, size = 60 }: { text: string; audioKey?: string; size?: number }) {
+/** "Listen again" button. Shown only when the phrase can actually be voiced. */
+export function Speaker({ text, size = 60, className = '' }: { text: string; size?: number; className?: string }) {
   const { settings } = useApp();
   const [, force] = useState(0);
   useEffect(() => onVoicesChanged(() => force((n) => n + 1)), []);
-  if (!settings.speech || !settings.sound || !canSpeak(audioKey)) return null;
+  if (!settings.speech || !settings.sound || !canSpeak(text)) return null;
   return (
-    <button
-      type="button"
+    <span
+      role="button"
+      tabIndex={0}
       aria-label="Тыңдау"
       title="Тыңдау"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
-        speak(text, audioKey);
+        speak(text);
       }}
-      className="btn-3d flex shrink-0 items-center justify-center rounded-full bg-sun-300 text-ink"
+      className={`btn-3d flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-sun-300 text-ink ${className}`}
       style={{ width: size, height: size }}
     >
       <SpeakerIcon size={size * 0.55} />
-    </button>
+    </span>
   );
 }

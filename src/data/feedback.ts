@@ -5,3 +5,4 @@ export const DONE = 'Тамаша! Тапсырманы орындадың!';
 export const MODULE_DONE = 'Керемет! Бөлімнің барлық тапсырмасын орындадың!';
 
 export const randomPraise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
+export const GREETING = 'Сәлем! Мен — Барысжан. Бірге ойнап, үйренейік!';

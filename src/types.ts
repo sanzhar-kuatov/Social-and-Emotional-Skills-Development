@@ -61,6 +61,8 @@ export interface QuizOption {
 export interface QuizQuestion {
   id: string;
   prompt: string;
+  /** spoken form of the prompt, when it should differ from the text shown */
+  say?: string;
   promptImg?: string;
   promptEmoji?: string;
   options: QuizOption[];

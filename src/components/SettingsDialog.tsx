@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { useApp } from '../app/AppState';
-import { hasKazakhVoice, onVoicesChanged } from '../audio/speech';
+import { hasKazakhVoice, hasRecordedVoice, onVoicesChanged } from '../audio/speech';
 import { CloseIcon } from './Icons';
 import type { Settings } from '../progress/storage';
 
@@ -25,8 +25,8 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint?: string
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSettings } = useApp();
-  const [kk, setKk] = useState(hasKazakhVoice());
-  useEffect(() => onVoicesChanged(() => setKk(hasKazakhVoice())), []);
+  const [kk, setKk] = useState(hasRecordedVoice() || hasKazakhVoice());
+  useEffect(() => onVoicesChanged(() => setKk(hasRecordedVoice() || hasKazakhVoice())), []);
   const set = (k: keyof Settings) => (v: boolean) => setSettings({ [k]: v });
   return (
     <motion.div
@@ -49,12 +49,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <Toggle label="Дыбыс әсерлері" hint="Дұрыс жауап, мадақтау дыбыстары" value={settings.sound} onChange={set('sound')} />
           <Toggle label="Фон әуені" hint="Баяу, жайлы әуен" value={settings.music} onChange={set('music')} />
           <Toggle
-            label="Нұсқаулықты дауыстап оқу"
-            hint={kk ? 'Қазақша дауыс табылды' : 'Бұл құрылғыда қазақша дауыс жоқ — мәтін көрсетіледі'}
+            label="Дауыстап оқу"
+            hint={kk ? 'Тапсырма, атаулар мен мадақтау сөздері қазақша айтылады' : 'Қазақша дауыс табылмады — мәтін көрсетіледі'}
             value={settings.speech}
             onChange={set('speech')}
           />
-          <Toggle label="Тапсырма ашылғанда автоматты оқу" value={settings.autoRead} onChange={set('autoRead')} />
         </div>
       </motion.div>
     </motion.div>

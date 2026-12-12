@@ -5,6 +5,9 @@ import type { BoardActivity, Piece, Target } from '../types';
 import { shuffle } from '../engine/random';
 import { useDragDrop } from '../engine/useDragDrop';
 import { sfx } from '../audio/sfx';
+import { speak } from '../audio/speech';
+import { matchLine, targetLine } from '../audio/lines';
+import { SpeakerIcon } from '../components/Icons';
 import type { GameProps } from './types';
 
 /**
@@ -37,7 +40,9 @@ export function BoardGame({ activity, color, onAnswer, onProgress, onComplete }:
       setPop(targetId);
       const done = Object.keys(next).length;
       onProgress(done, a.pieces.length);
-      onAnswer(true);
+      onAnswer(true); // says the praise
+      const t = a.targets.find((x) => x.id === targetId)!;
+      speak(matchLine(a, t, piece), { queue: true });
       if (done === a.pieces.length) {
         finished.current = true;
         window.setTimeout(() => onComplete(mistakes.current), 1100);
@@ -53,7 +58,12 @@ export function BoardGame({ activity, color, onAnswer, onProgress, onComplete }:
 
   const targetProps = (t: Target) => ({
     'data-drop-id': t.id,
-    onClick: () => dd.placeSelected(t.id),
+    onClick: () => {
+      if (dd.placeSelected(t.id)) return;
+      // nothing chosen yet: say what this place is (children can't read the labels)
+      const line = targetLine(a, t, placedOn(t.id).length > 0);
+      if (line) speak(line);
+    },
   });
 
   const ctx: RenderCtx = {
@@ -76,6 +86,7 @@ export function BoardGame({ activity, color, onAnswer, onProgress, onComplete }:
       shake={shake}
       onPointerDown={(id, e) => {
         sfx.pick();
+        speak(pieceById[id].label);
         dd.onPointerDown(id, e);
       }}
     />
@@ -199,6 +210,15 @@ function DropZone({ ctx, t, className = '', style, children, matched }: {
   );
 }
 
+/** Shows that tapping this card says its name aloud. */
+function HearBadge() {
+  return (
+    <span className="pointer-events-none absolute left-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-sun-300 text-ink shadow">
+      <SpeakerIcon size={24} />
+    </span>
+  );
+}
+
 function Label({ text, color, big }: { text: string; color: string; big?: boolean }) {
   return (
     <span
@@ -289,6 +309,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
           {isSlot && !matched && <span className="text-5xl font-black text-white/70">{t.caption}</span>}
           {matched && <motion.img initial={{ scale: 0.3 }} animate={{ scale: 1 }} src={piece.img} alt={t.label} className="absolute max-h-full max-w-full object-contain p-1" />}
         </div>
+        {!isSlot && <HearBadge />}
         <div className="mt-1 flex flex-col items-center">
           {isSlot ? (
             <span className={`h-7 text-xl font-black ${matched ? 'text-sun-300' : 'text-white/80'}`}>{matched ? t.label : ''}</span>
@@ -306,6 +327,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
   if (style === 'scene') {
     return (
       <DropZone ctx={ctx} t={t} matched={matched} className="flex items-center gap-4 rounded-4xl bg-white/90 p-4 shadow-soft" style={{ width: w, height: h }}>
+        <HearBadge />
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <span className="text-6xl leading-none">{t.emoji}</span>
           <span className="mt-2 text-xl font-extrabold leading-tight text-ink">{t.label}</span>
@@ -329,6 +351,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
     <DropZone ctx={ctx} t={t} matched={false} className="flex flex-col overflow-hidden rounded-5xl bg-white/85 shadow-soft ring-8 ring-white" style={{ width: w, height: h }}>
       <div className="relative h-[200px] shrink-0">
         {t.bg && <img src={t.bg} alt="" className="h-full w-full object-cover" />}
+        <HearBadge />
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center bg-gradient-to-t from-white via-white/80 to-transparent pb-2 pt-8">
           <span className="text-4xl font-black text-ink">{t.label}</span>
           {t.caption && <span className="text-xl font-bold text-ink/60">{t.caption}</span>}

@@ -53,6 +53,7 @@ export const natureModule: ModuleDef = {
       questions: all.map((p) => ({
         id: p.id,
         prompt: p.label,
+        say: `${p.label}. Бұл жанды ма, әлде жансыз ба?`,
         promptImg: p.img,
         answer: p.target,
         note:

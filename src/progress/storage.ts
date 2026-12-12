@@ -42,12 +42,12 @@ export function saveProgress(data: ProgressData) {
 export interface Settings {
   sound: boolean;
   music: boolean;
+  /** read instructions, names and praise aloud (for children who cannot read yet) */
   speech: boolean;
-  autoRead: boolean;
 }
 
 const SKEY = 'sed-kz-settings-v1';
-export const defaultSettings: Settings = { sound: true, music: false, speech: true, autoRead: false };
+export const defaultSettings: Settings = { sound: true, music: false, speech: true };
 
 export function loadSettings(): Settings {
   try {

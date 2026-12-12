@@ -23,7 +23,7 @@ const totalOf = (m: ModuleDef, i: number) => {
 };
 
 export function ModuleScreen({ module: m, activityIndex }: { module: ModuleDef; activityIndex: number }) {
-  const { recordAnswer, recordActivity, moduleStats, settings } = useApp();
+  const { recordAnswer, recordActivity, moduleStats } = useApp();
   const index = Math.min(activityIndex, m.activities.length - 1);
   const activity = m.activities[index];
   const isLast = index === m.activities.length - 1;
@@ -42,11 +42,11 @@ export function ModuleScreen({ module: m, activityIndex }: { module: ModuleDef; 
     setResult(null);
     setFeedback(null);
     correctRef.current = 0;
-    if (settings.autoRead && settings.speech && settings.sound && canSpeak(`instr-${m.id}-${activity.id}`)) {
-      speak(activity.instruction, `instr-${m.id}-${activity.id}`);
-    }
+    // Children can't read yet: the task is always read aloud when it opens.
+    // Coming from the main screen, it follows the module title the card just said.
+    speak(activity.instruction, { queue: index === 0 && runKey === 0 });
     return () => stopSpeaking();
-  }, [m.id, index, runKey]);
+  }, [m.id, index, runKey, activity.instruction]);
 
   const show = useCallback((text: string, kind: FeedbackMsg['kind']) => {
     window.clearTimeout(fbTimer.current);
@@ -60,10 +60,13 @@ export function ModuleScreen({ module: m, activityIndex }: { module: ModuleDef; 
       if (correct) {
         correctRef.current += 1;
         sfx.correct();
-        show(randomPraise(), 'good');
+        const praise = randomPraise();
+        show(praise, 'good');
+        speak(praise);
       } else {
         sfx.tryAgain();
         show(TRY_AGAIN, 'retry');
+        speak(TRY_AGAIN);
       }
     },
     [m.id, recordAnswer, show],
@@ -119,12 +122,16 @@ export function ModuleScreen({ module: m, activityIndex }: { module: ModuleDef; 
 
       {/* Instruction */}
       <div className="absolute inset-x-0 top-[118px] flex justify-center">
-        <div className="flex max-w-[1300px] items-center gap-4 rounded-full bg-white/90 py-2 pl-7 pr-2 shadow-soft">
+        <button
+          type="button"
+          onClick={() => speak(activity.instruction)}
+          className="flex max-w-[1300px] items-center gap-4 rounded-full bg-white/90 py-2 pl-7 pr-2 text-left shadow-soft"
+        >
           <span className="text-3xl">👉</span>
           <span className="text-[28px] font-extrabold leading-tight text-ink">{activity.instruction}</span>
-          <Speaker text={activity.instruction} audioKey={`instr-${m.id}-${activity.id}`} size={56} />
-          {!canSpeak(`instr-${m.id}-${activity.id}`) && <span className="w-4" />}
-        </div>
+          <Speaker text={activity.instruction} size={56} className="pulse-ring" />
+          {!canSpeak(activity.instruction) && <span className="w-4" />}
+        </button>
       </div>
 
       <Feedback msg={feedback} />

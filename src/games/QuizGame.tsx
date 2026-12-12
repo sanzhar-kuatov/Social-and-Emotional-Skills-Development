@@ -4,8 +4,8 @@ import type { QuizActivity, QuizOption, QuizQuestion } from '../types';
 import { sample, shuffle } from '../engine/random';
 import { Speaker } from '../components/Speaker';
 import { NextIcon } from '../components/Icons';
-import { useApp } from '../app/AppState';
-import { canSpeak, speak } from '../audio/speech';
+import { speak } from '../audio/speech';
+import { questionLine } from '../audio/lines';
 import type { GameProps } from './types';
 
 interface Prepared extends QuizQuestion {
@@ -26,19 +26,33 @@ function prepare(a: QuizActivity): Prepared[] {
 
 /** Choose-the-right-answer game: name → picture, picture → name, or a social situation → action. */
 export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: GameProps<QuizActivity>) {
-  const { settings } = useApp();
   const questions = useMemo(() => prepare(activity), [activity]);
   const [idx, setIdx] = useState(0);
   const [wrong, setWrong] = useState<string[]>([]);
   const [solved, setSolved] = useState(false);
   const [shakeN, setShakeN] = useState(0);
+  const [reading, setReading] = useState<string | null>(null);
   const mistakes = useRef(0);
   const q = questions[idx];
   const split = !!q.promptImg;
+  const readsOptions = activity.optionStyle !== 'image';
+
+  /** Read the question, then (for word answers) each answer, highlighting the one being read. */
+  const readQuestion = (queue: boolean) => {
+    speak(questionLine(q), { queue });
+    if (readsOptions) {
+      for (const o of q.shown) {
+        if (o.label) speak(o.label, { queue: true, onStart: () => setReading(o.id), onEnd: () => setReading(null) });
+      }
+    }
+  };
 
   useEffect(() => {
-    if (settings.autoRead && settings.speech && settings.sound && canSpeak()) speak(q.prompt);
-  }, [q, settings.autoRead, settings.speech, settings.sound]);
+    setReading(null);
+    // after the parent has started reading the instruction (parent effects run after this one)
+    const t = window.setTimeout(() => readQuestion(idx === 0), 0);
+    return () => window.clearTimeout(t);
+  }, [q]);
 
   const next = () => {
     if (idx + 1 >= questions.length) {
@@ -56,8 +70,9 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
       setSolved(true);
       onAnswer(true);
       onProgress(idx + 1, questions.length);
-      if (!q.note) window.setTimeout(next, 1200);
-      else if (settings.speech && settings.sound && canSpeak()) speak(q.note);
+      setReading(null);
+      if (!q.note) window.setTimeout(next, 1400);
+      else speak(q.note, { queue: true });
     } else {
       mistakes.current += 1;
       setWrong((w) => [...w, o.id]);
@@ -71,7 +86,7 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
     const isRight = solved && o.id === q.answer;
     const style = activity.optionStyle;
     const base = `btn-3d relative flex items-center rounded-4xl bg-white text-ink transition-colors ${
-      isRight ? 'ring-[10px] ring-mint-500' : ''
+      isRight ? 'ring-[10px] ring-mint-500' : reading === o.id ? 'ring-[10px] ring-sun-300' : ''
     } ${isWrong ? 'opacity-40 grayscale' : ''}`;
     const anim = {
       initial: { opacity: 0, y: 40 },
@@ -92,7 +107,8 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
       return (
         <motion.button key={`${o.id}-${shakeN}-${isWrong}`} type="button" {...anim} onClick={() => choose(o)} data-option-id={o.id} className={`${base} h-[150px] w-[620px] gap-6 px-5`}>
           <img src={o.img} alt="" className="h-[120px] w-[160px] rounded-2xl object-contain" />
-          <span className="text-4xl font-black">{o.label}</span>
+          <span className="flex-1 text-left text-4xl font-black">{o.label}</span>
+          {o.label && <Speaker text={o.label} size={64} />}
           {isRight && <Tick />}
         </motion.button>
       );
@@ -100,7 +116,8 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
     return (
       <motion.button key={`${o.id}-${shakeN}-${isWrong}`} type="button" {...anim} onClick={() => choose(o)} data-option-id={o.id} className={`${base} min-h-[130px] w-[680px] gap-5 px-7 py-4 text-left`}>
         {o.emoji && <span className="text-6xl">{o.emoji}</span>}
-        <span className="text-[34px] font-black leading-tight">{o.label}</span>
+        <span className="flex-1 text-[34px] font-black leading-tight">{o.label}</span>
+        {o.label && <Speaker text={o.label} size={64} />}
         {isRight && <Tick />}
       </motion.button>
     );
@@ -122,13 +139,13 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
                 <div className="flex h-[400px] w-[700px] items-center justify-center rounded-5xl bg-white/90 p-6 shadow-soft ring-8 ring-white">
                   <img src={q.promptImg} alt="" className="max-h-full max-w-full rounded-4xl object-contain" />
                 </div>
-                <PromptText text={q.prompt} color={color} />
+                <PromptText text={q.prompt} say={questionLine(q)} color={color} />
               </div>
               <div className="flex flex-col gap-6">{q.shown.map(optionCard)}</div>
             </>
           ) : (
             <>
-              <PromptText text={q.prompt} color={color} big />
+              <PromptText text={q.prompt} say={questionLine(q)} color={color} big />
               <div className="flex gap-10">{q.shown.map(optionCard)}</div>
             </>
           )}
@@ -156,14 +173,14 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
   );
 }
 
-function PromptText({ text, color, big }: { text: string; color: string; big?: boolean }) {
+function PromptText({ text, say, color, big }: { text: string; say: string; color: string; big?: boolean }) {
   return (
-    <div className="flex items-center gap-4 rounded-full bg-white/90 px-8 py-3 shadow-soft">
+    <button type="button" onClick={() => speak(say)} className="flex items-center gap-4 rounded-full bg-white/90 px-8 py-3 shadow-soft">
       <span className={`${big ? 'text-5xl' : 'text-4xl'} text-center font-black leading-tight`} style={{ color }}>
         {text}
       </span>
-      <Speaker text={text} />
-    </div>
+      <Speaker text={say} />
+    </button>
   );
 }
 
