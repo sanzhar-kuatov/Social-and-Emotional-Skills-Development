@@ -129,7 +129,7 @@ interface RenderCtx {
 function PieceFace({ piece, showLabel, lifted }: { piece: Piece; showLabel: boolean; lifted?: boolean }) {
   return (
     <div
-      className={`flex h-full w-full flex-col items-center justify-center rounded-4xl bg-white p-3 ${lifted ? 'ring-8 ring-sun-300' : 'shadow-soft'}`}
+      className={`flex h-full w-full flex-col items-center justify-center rounded-4xl bg-white p-3 ${lifted ? 'ring-8 ring-sun-300' : 'shadow-card'}`}
     >
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">
         {piece.img ? (
@@ -156,7 +156,7 @@ function Tray(props: {
   const size = vertical ? 160 : 170;
   return (
     <div
-      className={`flex shrink-0 items-center justify-center rounded-5xl bg-white/55 p-4 backdrop-blur-sm ring-4 ring-white/80 ${vertical ? 'flex-wrap content-center gap-4' : 'gap-5'}`}
+      className={`flex shrink-0 items-center justify-center rounded-5xl bg-white/55 p-4 shadow-soft backdrop-blur-sm ring-4 ring-white/80 ${vertical ? 'flex-wrap content-center gap-4' : 'gap-5'}`}
       style={vertical ? { width: 2 * size + 52 } : { minHeight: size + 32 }}
     >
       <AnimatePresence mode="popLayout">
@@ -213,7 +213,7 @@ function DropZone({ ctx, t, className = '', style, children, matched }: {
 /** Shows that tapping this card says its name aloud. */
 function HearBadge() {
   return (
-    <span className="pointer-events-none absolute left-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-sun-300 text-ink shadow">
+    <span className="pointer-events-none absolute left-2 top-2 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-sun-300 text-ink shadow-pop">
       <SpeakerIcon size={24} />
     </span>
   );
@@ -239,7 +239,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
 
   if (style === 'silhouette') {
     return (
-      <DropZone ctx={ctx} t={t} matched={matched} className="flex flex-col items-center justify-center rounded-4xl bg-white/70 p-3 shadow-soft" style={{ width: w, height: h }}>
+      <DropZone ctx={ctx} t={t} matched={matched} className="flex flex-col items-center justify-center rounded-4xl bg-white/70 p-3 shadow-card" style={{ width: w, height: h }}>
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
           <img src={t.img} alt="" className={`absolute max-h-full max-w-full object-contain ${matched ? 'opacity-0' : 'silhouette'}`} />
           {matched && (
@@ -273,7 +273,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
   if (style === 'card') {
     // A profession card: the person, with a badge where the tool lands.
     return (
-      <DropZone ctx={ctx} t={t} matched={matched} className="flex flex-col items-center rounded-4xl bg-white p-2 shadow-soft" style={{ width: w, height: h }}>
+      <DropZone ctx={ctx} t={t} matched={matched} className="flex flex-col items-center rounded-4xl bg-white p-2 shadow-card" style={{ width: w, height: h }}>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center">
           <img src={t.img} alt={t.label} className="max-h-full max-w-full object-contain" />
         </div>
@@ -298,7 +298,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
         ctx={ctx}
         t={t}
         matched={matched}
-        className={`flex flex-col items-center justify-between p-2 ${isSlot ? 'rounded-full' : 'rounded-4xl bg-white/85 shadow-soft'}`}
+        className={`flex flex-col items-center justify-between p-2 ${isSlot ? 'rounded-full' : 'rounded-4xl bg-white/85 shadow-card'}`}
         style={{ width: w, height: h }}
       >
         <div
@@ -326,7 +326,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
 
   if (style === 'scene') {
     return (
-      <DropZone ctx={ctx} t={t} matched={matched} className="flex items-center gap-4 rounded-4xl bg-white/90 p-4 shadow-soft" style={{ width: w, height: h }}>
+      <DropZone ctx={ctx} t={t} matched={matched} className="flex items-center gap-4 rounded-4xl bg-white/90 p-4 shadow-card" style={{ width: w, height: h }}>
         <HearBadge />
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <span className="text-6xl leading-none">{t.emoji}</span>
@@ -348,7 +348,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
 
   // basket
   return (
-    <DropZone ctx={ctx} t={t} matched={false} className="flex flex-col overflow-hidden rounded-5xl bg-white/85 shadow-soft ring-8 ring-white" style={{ width: w, height: h }}>
+    <DropZone ctx={ctx} t={t} matched={false} className="flex flex-col overflow-hidden rounded-5xl bg-white/85 shadow-card ring-8 ring-white" style={{ width: w, height: h }}>
       <div className="relative h-[200px] shrink-0">
         {t.bg && <img src={t.bg} alt="" className="h-full w-full object-cover" />}
         <HearBadge />
@@ -360,7 +360,7 @@ function TargetCard({ ctx, t, w, h }: { ctx: RenderCtx; t: Target; w: number; h:
       <div className="grid flex-1 grid-cols-4 content-start gap-2 p-4">
         <AnimatePresence>
           {pieces.map((p) => (
-            <motion.div key={p.id} initial={{ scale: 0, y: -40 }} animate={{ scale: 1, y: 0 }} className="flex flex-col items-center rounded-2xl bg-white p-1 shadow">
+            <motion.div key={p.id} initial={{ scale: 0, y: -40 }} animate={{ scale: 1, y: 0 }} className="flex flex-col items-center rounded-2xl bg-white p-1 shadow-card">
               <img src={p.img} alt={p.label} className="h-[78px] w-[100px] object-contain" />
               <span className="text-sm font-black text-ink">{p.label}</span>
             </motion.div>
@@ -426,7 +426,7 @@ function RingLayout({ ctx, targets, tray }: LayoutProps) {
           {center?.img ? (
             <img src={center.img} alt="" className="max-h-full max-w-full object-contain drop-shadow-xl" />
           ) : (
-            <div className="flex h-[230px] w-[230px] items-center justify-center rounded-full text-center text-4xl font-black leading-tight text-white shadow-soft ring-[10px] ring-white" style={{ background: ctx.color }}>
+            <div className="flex h-[230px] w-[230px] items-center justify-center rounded-full text-center text-4xl font-black leading-tight text-white shadow-card ring-[10px] ring-white" style={{ background: ctx.color }}>
               {center?.label}
             </div>
           )}

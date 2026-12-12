@@ -5,7 +5,7 @@ import { useApp } from '../app/AppState';
 import { navigate } from '../app/useHashRoute';
 import { Mascot } from '../components/Mascot';
 import { IconButton } from '../components/IconButton';
-import { FullscreenIcon, SettingsIcon, SoundOffIcon, SoundOnIcon, StarIcon, TeacherIcon } from '../components/Icons';
+import { FullscreenIcon, SettingsIcon, SpeakerIcon, SoundOffIcon, SoundOnIcon, StarIcon, TeacherIcon } from '../components/Icons';
 import { SettingsDialog } from '../components/SettingsDialog';
 import { toggleFullscreen } from '../components/fullscreen';
 import { sfx } from '../audio/sfx';
@@ -126,7 +126,7 @@ export function HomeScreen() {
           Сәлем! Мен — Барысжан.
           <br />
           Бірге ойнап, үйренейік!
-          <span className="absolute -right-4 -top-4 flex h-12 w-12 items-center justify-center rounded-full bg-sun-300 text-2xl shadow">🔊</span>
+          <span className="absolute -right-4 -top-4 flex h-12 w-12 items-center justify-center rounded-full bg-sun-300 text-ink shadow-pop"><SpeakerIcon size={28} /></span>
           <span className="absolute -bottom-4 left-1/2 h-8 w-8 -translate-x-1/2 rotate-45 bg-white" />
         </motion.div>
         <Mascot size={300} />

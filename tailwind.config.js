@@ -15,8 +15,12 @@ export default {
         rose: { 100: '#FFE8F0', 300: '#FFB3CC', 500: '#F46A9A' },
       },
       boxShadow: {
-        soft: '0 10px 30px -10px rgba(59,51,85,.25)',
-        pop: '0 6px 0 0 rgba(0,0,0,.12)',
+        // floating panels and pills
+        soft: '0 1px 2px rgba(59,51,85,.10), 0 6px 14px -4px rgba(59,51,85,.20), 0 18px 34px -14px rgba(59,51,85,.32)',
+        // square picture cards: a raised bottom edge + soft drop shadow
+        card: 'inset 0 -3px 0 rgba(59,51,85,.06), 0 6px 0 0 rgba(59,51,85,.10), 0 1px 3px rgba(59,51,85,.12), 0 16px 28px -10px rgba(59,51,85,.40)',
+        // small badges and labels
+        pop: '0 4px 0 0 rgba(0,0,0,.16), 0 8px 14px -6px rgba(0,0,0,.30)',
       },
       borderRadius: { '4xl': '2rem', '5xl': '2.75rem' },
     },

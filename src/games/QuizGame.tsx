@@ -136,7 +136,7 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
           {split ? (
             <>
               <div className="flex w-[700px] flex-col items-center gap-5">
-                <div className="flex h-[400px] w-[700px] items-center justify-center rounded-5xl bg-white/90 p-6 shadow-soft ring-8 ring-white">
+                <div className="flex h-[400px] w-[700px] items-center justify-center rounded-5xl bg-white/90 p-6 shadow-card ring-8 ring-white">
                   <img src={q.promptImg} alt="" className="max-h-full max-w-full rounded-4xl object-contain" />
                 </div>
                 <PromptText text={q.prompt} say={questionLine(q)} color={color} />
@@ -158,7 +158,7 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
             initial={{ y: 120, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 120, opacity: 0 }}
-            className="absolute bottom-0 z-30 flex w-[1300px] items-center gap-6 rounded-5xl bg-cream px-8 py-5 shadow-soft ring-8 ring-white"
+            className="absolute bottom-0 z-30 flex w-[1300px] items-center gap-6 rounded-5xl bg-cream px-8 py-5 shadow-card ring-8 ring-white"
           >
             <span className="text-6xl">💡</span>
             <p className="flex-1 text-3xl font-extrabold leading-snug text-ink">{q.note}</p>
@@ -175,7 +175,7 @@ export function QuizGame({ activity, color, onAnswer, onProgress, onComplete }: 
 
 function PromptText({ text, say, color, big }: { text: string; say: string; color: string; big?: boolean }) {
   return (
-    <button type="button" onClick={() => speak(say)} className="flex items-center gap-4 rounded-full bg-white/90 px-8 py-3 shadow-soft">
+    <button type="button" onClick={() => speak(say)} className="flex items-center gap-4 rounded-full bg-white/90 px-8 py-3 shadow-card">
       <span className={`${big ? 'text-5xl' : 'text-4xl'} text-center font-black leading-tight`} style={{ color }}>
         {text}
       </span>
